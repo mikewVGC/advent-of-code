@@ -7,27 +7,29 @@ class Machine():
         self.buttons = buttons
         self.joltage = joltage
 
-        self.masks = []
-
-        # these should not be lists
-        for button in self.buttons:
-            mask = [ 0 ] * len(self.lights)
-            for light in button:
-                mask[light] = 1
-
-            self.masks.append(mask)
-
 
     def press_button(self, number):
         for light in self.buttons[number]:
             self.lights[light] = 0 if self.lights[light] == 1 else 0
 
 def turn_on_all_lights(machine):
-    needed_mask = []
+    needed_ops = []
     for i, light in enumerate(machine.lights):
-        needed_mask.append(1 if light == 0 else 0)
+        if light == 1:
+            needed_ops.append(0)
+        else:
+            needed_ops.append(1)
 
-    print(needed_mask)
+    print(needed_ops)
+    # [ 1, 0, 0, 1 ] -- need (1, 2)
+    #                -- doesn't exist
+    #                -- find combos that result in: (1) (2) (meaning an even number of other items)
+
+    # light you need to remain: even number (on -> off etc)
+    # light you need toggled  : odd number (on, on -> off -> on etc)
+
+    for button in machine.buttons:
+        print(button)
 
 machines = []
 
@@ -46,3 +48,4 @@ with open("2025/input/day10-example", "r") as file:
 
 for machine in machines:
     turn_on_all_lights(machine)
+    break
