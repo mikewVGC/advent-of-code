@@ -97,10 +97,12 @@ func main() {
 	}
 
 	// to find out the width of this thing:
-	// * recursive walk from one of the corners until you find another corner
-	// * the shortest path has to be a side
 
-	width := walk(lights, corners[0], []int{}, 0, 999999999)
+	fmt.Println(lights)
+
+	fmt.Printf("start %d, target %d\n", lights[corners[0]].id, lights[corners[2]].id)
+
+	width := walk(lights, corners[0], corners[2], []int{}, 999999999)
 
 	fmt.Printf("width %d\n", width)
 
@@ -111,30 +113,31 @@ func main() {
 	fmt.Printf("Part 2: %d\n", middle)
 }
 
-func walk(lights map[int]Light, current int, path []int, length int, shortest int) int {
-	if length > shortest {
+func walk(lights map[int]Light, current int, target int, path []int, shortest int) int {
+	if current == target {
+		fmt.Printf("reached target in %d (shortest %d)\n", len(path), shortest)
+		fmt.Println(path)
+		if len(path) < shortest {
+			return len(path)
+		}
+
+		return shortest
+	}
+
+	//fmt.Println(path)
+
+	if len(path) >= shortest {
 		return shortest
 	}
 
 	path = append(path, current)
+
 	for _, c := range lights[current].connections {
 		if slices.Contains(path, c) {
 			continue
 		}
 
-		fmt.Printf("%d -> %d (%d)\n", current, c, length)
-
-		// found the corner
-		if len(lights[c].connections) == 2 {
-			fmt.Printf("found! [%d] | %d\n", c, length + 1)
-			return length + 1
-		}
-
-		l := walk(lights, c, path, length + 1, shortest)
-		if l < shortest {
-			fmt.Printf("new l: %d\n", l)
-			shortest = l
-		}
+		shortest = walk(lights, c, target, path, shortest)
 	}
 
 	return shortest

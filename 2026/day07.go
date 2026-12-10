@@ -98,12 +98,18 @@ func main() {
 	fmt.Printf("Part 1: %d\n", coords)
 
 	if runType == "actual" {
+
+		// relevant
+		// PHP is between X and FQKVDM
+		// FQKVDM is between QHTF and C
+		// QHTF is +151,-213 from TQMJ
+		// BFQJQK is between RRV and TQMJ
+		// etc
+
 		findReverse("X", instructions)
 
-		find("X", instructions)
-
-		coords[0] = instructions["X"].x
-		coords[1] = instructions["X"].y
+		//coords[0] = instructions["X"].x
+		//coords[1] = instructions["X"].y
 
 		fmt.Printf("Part 2: %d\n", coords)
 	}
@@ -225,7 +231,17 @@ func findReverse(name string, instructions map[string]*Instruction) {
 	for _, ref := range refs {
 		//findReverse(ref, instructions)
 		if r, o := instructions[ref]; o {
-			fmt.Printf("existing ref %s\n", r.name)
+			fmt.Printf("existing ref %s -- %v\n", r.name, r)
+
+			for _, bb := range r.betweens {
+				for _, b := range bb {
+					if b == "X" {
+						continue
+					}
+					findReverse(b, instructions)
+				}
+			}
+
 		} else {
 			fmt.Printf("ref doesn't exist %s\n", r.name)
 		}
